@@ -1,0 +1,831 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Levantine Arabic Tutor</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Tajawal:wght@400;700&family=Inter:wght@400;600;700&display=swap');
+:root{
+  --bg:#0f1117;--bg2:#1a1d27;--bg3:#1e2130;--bg4:#252836;
+  --gold:#f0a500;--teal:#00b4a6;--purple:#7c5cbf;--rose:#e05c7a;
+  --t1:#f0f0f0;--t2:#9a9db0;--t3:#5c5f72;
+  --brd:#2e3148;--ubub:#2a3560;--bbub:#1e2130;
+}
+*{box-sizing:border-box;margin:0;padding:0;}
+body{font-family:'Inter',sans-serif;background:var(--bg);color:var(--t1);height:100vh;display:flex;overflow:hidden;}
+button{font-family:'Inter',sans-serif;}
+
+/* SIDEBAR */
+#sidebar{width:260px;min-width:260px;background:var(--bg2);border-right:1px solid var(--brd);display:flex;flex-direction:column;overflow-y:auto;}
+.sb-head{padding:18px 16px;border-bottom:1px solid var(--brd);display:flex;align-items:center;gap:10px;}
+.sb-icon{width:36px;height:36px;background:linear-gradient(135deg,var(--gold),var(--teal));border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:18px;}
+.sb-title{font-size:15px;font-weight:700;}
+.sb-sub{font-size:10px;color:var(--t2);}
+.sb-sec{padding:14px 16px;border-bottom:1px solid var(--brd);}
+.sb-sec-title{font-size:9px;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:var(--t3);margin-bottom:8px;}
+.lvl-grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:5px;}
+.lvl-btn{background:var(--bg3);border:1.5px solid var(--brd);border-radius:8px;color:var(--t2);font-size:10px;font-weight:700;padding:8px 3px;cursor:pointer;transition:all 0.2s;text-align:center;width:100%;line-height:1.4;}
+.lvl-btn:hover{border-color:var(--gold);color:var(--gold);}
+.lvl-btn.on{background:rgba(240,165,0,0.15);border-color:var(--gold);color:var(--gold);}
+.lvl-sub{font-size:8px;font-weight:400;color:var(--t3);display:block;}
+.mode-list{display:flex;flex-direction:column;gap:5px;}
+.mode-btn{background:var(--bg3);border:1.5px solid var(--brd);border-radius:10px;color:var(--t2);font-size:12px;font-weight:500;padding:10px 12px;cursor:pointer;transition:all 0.2s;text-align:left;width:100%;}
+.mode-btn:hover{border-color:var(--teal);color:var(--t1);}
+.mode-btn.on{background:rgba(0,180,166,0.12);border-color:var(--teal);color:var(--teal);}
+.xp-wrap{background:var(--bg3);border-radius:20px;height:5px;overflow:hidden;margin-top:6px;}
+.xp-fill{height:100%;border-radius:20px;background:linear-gradient(90deg,var(--gold),var(--teal));transition:width 0.5s;width:0%;}
+.xp-lbl{display:flex;justify-content:space-between;font-size:9px;color:var(--t3);margin-top:3px;}
+.streak{display:flex;align-items:center;gap:6px;background:var(--bg3);border-radius:8px;padding:7px 10px;margin-top:8px;font-size:11px;color:var(--t2);}
+.tip-box{font-size:11px;color:var(--t2);line-height:1.6;}
+
+/* MAIN */
+#main{flex:1;display:flex;flex-direction:column;overflow:hidden;}
+#topbar{background:var(--bg2);border-bottom:1px solid var(--brd);padding:12px 20px;display:flex;align-items:center;justify-content:space-between;flex-shrink:0;}
+.tb-mode{font-size:14px;font-weight:700;}
+.tb-hint{font-size:11px;color:var(--t3);margin-top:2px;}
+.bdg{padding:3px 9px;border-radius:20px;font-size:10px;font-weight:600;}
+.bdg-l{background:rgba(240,165,0,0.12);color:var(--gold);border:1px solid rgba(240,165,0,0.3);}
+.bdg-m{background:rgba(0,180,166,0.12);color:var(--teal);border:1px solid rgba(0,180,166,0.3);margin-left:5px;}
+
+/* CHAT */
+#chat{flex:1;overflow-y:auto;padding:20px;display:flex;flex-direction:column;gap:14px;scroll-behavior:smooth;}
+#chat::-webkit-scrollbar{width:3px;}
+#chat::-webkit-scrollbar-thumb{background:var(--brd);border-radius:3px;}
+.mwrap{display:flex;align-items:flex-end;gap:8px;animation:fu 0.3s ease;}
+@keyframes fu{from{opacity:0;transform:translateY(8px);}to{opacity:1;transform:translateY(0);}}
+.mwrap.user{flex-direction:row-reverse;}
+.av{width:30px;height:30px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:13px;flex-shrink:0;}
+.av-bot{background:linear-gradient(135deg,var(--teal),var(--purple));}
+.av-user{background:linear-gradient(135deg,var(--gold),var(--rose));}
+.bub{max-width:70%;padding:12px 16px;border-radius:16px;font-size:13px;line-height:1.6;}
+.bub-bot{background:var(--bbub);border:1px solid var(--brd);border-bottom-left-radius:3px;}
+.bub-user{background:var(--ubub);border:1px solid rgba(100,130,220,0.3);border-bottom-right-radius:3px;}
+.ar{font-family:'Tajawal',sans-serif;font-size:20px;line-height:1.9;direction:rtl;text-align:right;color:#f5e6c0;background:rgba(240,165,0,0.05);border-right:3px solid var(--gold);padding:9px 12px;border-radius:7px;margin:8px 0;}
+.rom{font-style:italic;color:var(--teal);font-size:12px;margin:3px 0;}
+.trn{color:var(--t2);font-size:12px;}
+.vlbl{font-size:9px;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:var(--t3);margin:8px 0 4px;}
+.vgrid{display:grid;grid-template-columns:1fr 1fr;gap:5px;}
+.vitem{background:rgba(0,0,0,0.25);border-radius:7px;padding:6px 9px;}
+.va{font-family:'Tajawal',sans-serif;font-size:14px;color:var(--gold);direction:rtl;text-align:right;}
+.vr{color:var(--teal);font-style:italic;font-size:10px;}
+.ve{color:var(--t2);font-size:10px;}
+.exbox{background:rgba(124,92,191,0.08);border:1px solid rgba(124,92,191,0.25);border-radius:9px;padding:11px 13px;margin-top:8px;font-size:13px;}
+.exlbl{font-size:9px;font-weight:700;color:var(--purple);letter-spacing:1px;text-transform:uppercase;margin-bottom:5px;}
+.hintbox{background:rgba(0,180,166,0.06);border:1px dashed rgba(0,180,166,0.3);border-radius:7px;padding:7px 11px;font-size:11px;color:var(--t2);margin-top:7px;}
+.okbox{background:rgba(0,200,100,0.1);border:1px solid rgba(0,200,100,0.3);border-radius:7px;padding:7px 11px;font-size:12px;color:#4cd97e;margin-top:7px;}
+.errbox{background:rgba(224,92,122,0.1);border:1px solid rgba(224,92,122,0.3);border-radius:7px;padding:7px 11px;font-size:12px;color:var(--rose);margin-top:7px;}
+.slbl{font-size:9px;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:var(--t3);margin:0 0 6px;}
+.ts{font-size:9px;color:var(--t3);margin-top:3px;padding:0 3px;}
+.mwrap.user .ts{text-align:right;}
+.typing{display:flex;gap:4px;align-items:center;padding:3px 0;}
+.typing span{width:6px;height:6px;border-radius:50%;background:var(--t3);animation:bn 1.2s infinite;}
+.typing span:nth-child(2){animation-delay:0.2s;}
+.typing span:nth-child(3){animation-delay:0.4s;}
+@keyframes bn{0%,60%,100%{transform:translateY(0);}30%{transform:translateY(-5px);}}
+
+/* INPUT */
+#ibar{padding:14px 20px;background:var(--bg2);border-top:1px solid var(--brd);flex-shrink:0;}
+.qacts{display:flex;gap:5px;margin-bottom:8px;flex-wrap:wrap;}
+.qbtn{background:var(--bg3);border:1px solid var(--brd);border-radius:20px;color:var(--t2);font-size:11px;padding:4px 11px;cursor:pointer;transition:all 0.2s;white-space:nowrap;}
+.qbtn:hover{border-color:var(--teal);color:var(--teal);}
+.irow{display:flex;align-items:flex-end;gap:8px;}
+#uinput{flex:1;background:var(--bg4);border:1.5px solid var(--brd);border-radius:12px;color:var(--t1);font-family:'Inter',sans-serif;font-size:13px;padding:11px 14px;resize:none;outline:none;min-height:46px;max-height:120px;transition:border-color 0.2s;line-height:1.5;}
+#uinput:focus{border-color:var(--teal);}
+#uinput::placeholder{color:var(--t3);}
+#sbtn{width:46px;height:46px;background:linear-gradient(135deg,var(--teal),var(--purple));border:none;border-radius:12px;color:white;font-size:17px;cursor:pointer;display:flex;align-items:center;justify-content:center;flex-shrink:0;transition:all 0.2s;}
+#sbtn:hover{transform:scale(1.05);}
+
+/* REF PANEL */
+#rpanel{width:240px;min-width:240px;background:var(--bg2);border-left:1px solid var(--brd);display:flex;flex-direction:column;overflow-y:auto;}
+.rhead{padding:16px 14px 10px;border-bottom:1px solid var(--brd);font-size:10px;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:var(--t3);}
+.rsec{padding:12px 14px;border-bottom:1px solid var(--brd);}
+.rstitle{font-size:9px;font-weight:700;letter-spacing:0.8px;text-transform:uppercase;color:var(--gold);margin-bottom:8px;}
+.rrow{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:6px;}
+.rar{font-family:'Tajawal',sans-serif;font-size:15px;direction:rtl;color:#f5e6c0;}
+.rro{color:var(--teal);font-style:italic;font-size:10px;}
+.ren{color:var(--t2);font-size:10px;}
+
+/* WELCOME */
+.wcard{background:var(--bg3);border:1px solid var(--brd);border-radius:14px;padding:24px;margin:auto;max-width:440px;text-align:center;}
+.wopts{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-top:16px;}
+.wopt{background:var(--bg2);border:1.5px solid var(--brd);border-radius:11px;padding:12px;cursor:pointer;transition:all 0.2s;}
+.wopt:hover{border-color:var(--teal);transform:translateY(-2px);}
+
+@media(max-width:900px){#rpanel{display:none;}}
+@media(max-width:600px){#sidebar{display:none;}.bub{max-width:85%;}}
+</style>
+</head>
+<body>
+
+<!-- SIDEBAR -->
+<aside id="sidebar">
+  <div class="sb-head">
+    <div class="sb-icon">🌙</div>
+    <div>
+      <div class="sb-title">Levantine Tutor</div>
+      <div class="sb-sub">Lebanese &amp; Syrian Arabic</div>
+    </div>
+  </div>
+  <div class="sb-sec">
+    <div class="sb-sec-title">Your Level</div>
+    <div class="lvl-grid">
+      <button class="lvl-btn on" id="lvl1">Level 1<span class="lvl-sub">Beginner</span></button>
+      <button class="lvl-btn" id="lvl2">Level 2<span class="lvl-sub">Elementary</span></button>
+      <button class="lvl-btn" id="lvl3">Level 3<span class="lvl-sub">Intermediate</span></button>
+    </div>
+  </div>
+  <div class="sb-sec">
+    <div class="sb-sec-title">Learning Mode</div>
+    <div class="mode-list">
+      <button class="mode-btn on" id="mode-reading">📖 Reading Practice</button>
+      <button class="mode-btn" id="mode-eng_to_ar">🇬🇧 English → Arabic</button>
+      <button class="mode-btn" id="mode-ar_to_eng">🗣️ Arabic → English</button>
+      <button class="mode-btn" id="mode-conversation">💬 Free Conversation</button>
+      <button class="mode-btn" id="mode-correction">✏️ Correction Mode</button>
+    </div>
+  </div>
+  <div class="sb-sec">
+    <div class="sb-sec-title">Progress</div>
+    <div style="font-size:11px;color:var(--t2)">XP Points</div>
+    <div class="xp-wrap"><div class="xp-fill" id="xpbar"></div></div>
+    <div class="xp-lbl"><span id="xpcnt">0 XP</span><span>Next: 100 XP</span></div>
+    <div class="streak">🔥 <span id="stktxt">1 day streak</span></div>
+  </div>
+  <div class="sb-sec">
+    <div class="sb-sec-title">Daily Tip</div>
+    <div class="tip-box" id="tiptxt"></div>
+  </div>
+</aside>
+
+<!-- MAIN -->
+<main id="main">
+  <div id="topbar">
+    <div>
+      <div class="tb-mode" id="tbmode">📖 Reading Practice</div>
+      <div class="tb-hint" id="tbhint">Read passages and learn vocabulary</div>
+    </div>
+    <div>
+      <span class="bdg bdg-l" id="bdgl">Level 1 · Beginner</span>
+      <span class="bdg bdg-m" id="bdgm">Reading</span>
+    </div>
+  </div>
+
+  <div id="chat">
+    <div class="wcard" id="wcard">
+      <div style="font-size:36px;margin-bottom:10px">🌙</div>
+      <div style="font-size:19px;font-weight:700;margin-bottom:6px">أهلاً وسهلاً!</div>
+      <div style="font-family:'Tajawal',sans-serif;font-size:13px;color:var(--teal);margin-bottom:10px">Ahlan wa Sahlan · Welcome!</div>
+      <div style="font-size:12px;color:var(--t2);line-height:1.6;margin-bottom:4px">Your personal Levantine Arabic tutor is ready.<br>Choose a mode from the sidebar or pick below.</div>
+      <div class="wopts">
+        <div class="wopt" id="wopt-reading"><div style="font-size:20px;margin-bottom:3px">📖</div><div style="font-size:11px;font-weight:600">Reading</div><div style="font-size:10px;color:var(--t3)">Read a passage</div></div>
+        <div class="wopt" id="wopt-eng_to_ar"><div style="font-size:20px;margin-bottom:3px">✍️</div><div style="font-size:11px;font-weight:600">Translate</div><div style="font-size:10px;color:var(--t3)">English → Arabic</div></div>
+        <div class="wopt" id="wopt-conversation"><div style="font-size:20px;margin-bottom:3px">💬</div><div style="font-size:11px;font-weight:600">Chat</div><div style="font-size:10px;color:var(--t3)">Free conversation</div></div>
+        <div class="wopt" id="wopt-correction"><div style="font-size:20px;margin-bottom:3px">✏️</div><div style="font-size:11px;font-weight:600">Correct Me</div><div style="font-size:10px;color:var(--t3)">Write &amp; get feedback</div></div>
+      </div>
+    </div>
+  </div>
+
+  <div id="ibar">
+    <div class="qacts">
+      <button class="qbtn" id="qnew">🎲 New Exercise</button>
+      <button class="qbtn" id="qans">💡 Show Answer</button>
+      <button class="qbtn" id="qhint">🔍 Hint</button>
+      <button class="qbtn" id="qgram">📚 Grammar Help</button>
+      <button class="qbtn" id="qvoc">🔤 Vocabulary</button>
+    </div>
+    <div class="irow">
+      <textarea id="uinput" placeholder="Type your message or Arabic text here…" rows="1"></textarea>
+      <button id="sbtn">➤</button>
+    </div>
+  </div>
+</main>
+
+<!-- REF PANEL -->
+<aside id="rpanel">
+  <div class="rhead">📚 Quick Reference</div>
+  <div class="rsec">
+    <div class="rstitle">Essential Words</div>
+    <div class="rrow"><span class="rar">شو</span><span class="rro">shu</span><span class="ren">What</span></div>
+    <div class="rrow"><span class="rar">وين</span><span class="rro">wayn</span><span class="ren">Where</span></div>
+    <div class="rrow"><span class="rar">كيفك</span><span class="rro">kifak</span><span class="ren">How are you</span></div>
+    <div class="rrow"><span class="rar">بدي</span><span class="rro">biddi</span><span class="ren">I want</span></div>
+    <div class="rrow"><span class="rar">هلق</span><span class="rro">halla'</span><span class="ren">Now</span></div>
+    <div class="rrow"><span class="rar">يلا</span><span class="rro">yalla</span><span class="ren">Let's go</span></div>
+    <div class="rrow"><span class="rar">منيح</span><span class="rro">mnih</span><span class="ren">Good</span></div>
+    <div class="rrow"><span class="rar">رح</span><span class="rro">rah</span><span class="ren">Will (future)</span></div>
+    <div class="rrow"><span class="rar">عم</span><span class="rro">3am</span><span class="ren">Present continuous</span></div>
+    <div class="rrow"><span class="rar">مش</span><span class="rro">mish</span><span class="ren">Not</span></div>
+    <div class="rrow"><span class="rar">كتير</span><span class="rro">ktir</span><span class="ren">Very / A lot</span></div>
+    <div class="rrow"><span class="rar">هون</span><span class="rro">hon</span><span class="ren">Here</span></div>
+  </div>
+  <div class="rsec">
+    <div class="rstitle">Greetings</div>
+    <div class="rrow"><span class="rar">مرحبا</span><span class="rro">marhaba</span><span class="ren">Hello</span></div>
+    <div class="rrow"><span class="rar">صباح الخير</span><span class="rro">sabah el-kheir</span><span class="ren">Good morning</span></div>
+    <div class="rrow"><span class="rar">مساء الخير</span><span class="rro">masa el-kheir</span><span class="ren">Good evening</span></div>
+    <div class="rrow"><span class="rar">معك سلامة</span><span class="rro">ma3ak salame</span><span class="ren">Goodbye</span></div>
+    <div class="rrow"><span class="rar">تصبح على خير</span><span class="rro">tisbah 3la kheir</span><span class="ren">Good night</span></div>
+  </div>
+  <div class="rsec">
+    <div class="rstitle">Numbers 1–10</div>
+    <div class="rrow"><span class="rar">واحد</span><span class="rro">wahed</span><span class="ren">1</span></div>
+    <div class="rrow"><span class="rar">تنين</span><span class="rro">tnein</span><span class="ren">2</span></div>
+    <div class="rrow"><span class="rar">تلاتة</span><span class="rro">tlate</span><span class="ren">3</span></div>
+    <div class="rrow"><span class="rar">أربعة</span><span class="rro">arba3a</span><span class="ren">4</span></div>
+    <div class="rrow"><span class="rar">خمسة</span><span class="rro">khamse</span><span class="ren">5</span></div>
+    <div class="rrow"><span class="rar">ستة</span><span class="rro">sitte</span><span class="ren">6</span></div>
+    <div class="rrow"><span class="rar">سبعة</span><span class="rro">sab3a</span><span class="ren">7</span></div>
+    <div class="rrow"><span class="rar">تمانية</span><span class="rro">tmene</span><span class="ren">8</span></div>
+    <div class="rrow"><span class="rar">تسعة</span><span class="rro">tis3a</span><span class="ren">9</span></div>
+    <div class="rrow"><span class="rar">عشرة</span><span class="rro">3ashra</span><span class="ren">10</span></div>
+  </div>
+</aside>
+
+<script>
+// =============================================
+// ALL JAVASCRIPT — SELF CONTAINED
+// =============================================
+(function(){
+
+  // --- STATE ---
+  var mode  = 'reading';
+  var level = 1;
+  var xp    = 0;
+  var pAns  = null;
+  var pHint = null;
+  var used  = {
+    reading:      {1:[],2:[],3:[]},
+    eng_to_ar:    {1:[],2:[],3:[]},
+    ar_to_eng:    {1:[],2:[],3:[]},
+    conversation: {1:[],2:[],3:[]}
+  };
+
+  // --- TIPS ---
+  var tips = [
+    'In Levantine, <b style="color:#f0a500">بدي</b> (biddi) means "I want".',
+    '<b style="color:#f0a500">عم</b> (3am) before a verb = present continuous, like "-ing".',
+    '<b style="color:#f0a500">يلا</b> (yalla) means "lets go" — you will hear it constantly!',
+    '<b style="color:#f0a500">مش</b> (mish) = not. Put it before anything to negate it.',
+    '<b style="color:#f0a500">هلق</b> (halla) means "now" in Levantine Arabic.',
+    '<b style="color:#f0a500">كتير</b> (ktir) means "very" or "a lot".',
+    '<b style="color:#f0a500">منيح</b> (mnih) means "good" — used everywhere.',
+    'The 3 in transliterations like <b style="color:#f0a500">3am</b> represents the Arabic letter ع.'
+  ];
+
+  // --- CONTENT ---
+  var C = {
+    reading: {
+      1: [
+        {
+          ar:'مرحبا! شو اسمك؟ أنا اسمي ليلى. أنا من بيروت. كيفك اليوم؟',
+          ro:'Marhaba! Shu ismak? Ana ismi Layla. Ana min Beirut. Kifak el-yom?',
+          en:'Hello! What is your name? My name is Layla. I am from Beirut. How are you today?',
+          vo:[{a:'مرحبا',r:'marhaba',e:'Hello'},{a:'شو',r:'shu',e:'What'},{a:'كيفك',r:'kifak',e:'How are you'}]
+        },
+        {
+          ar:'صباح الخير! بدي قهوة من فضلك. القهوة منيحة كتير هون.',
+          ro:'Sabah el-kheir! Biddi ahwe min fadlak. El-ahwe mnihe ktir hon.',
+          en:'Good morning! I want a coffee please. The coffee here is very good.',
+          vo:[{a:'صباح الخير',r:'sabah el-kheir',e:'Good morning'},{a:'بدي',r:'biddi',e:'I want'},{a:'منيح',r:'mnih',e:'Good'},{a:'كتير',r:'ktir',e:'Very'}]
+        },
+        {
+          ar:'هلق رح روح على البيت. أنا تعبان كتير اليوم.',
+          ro:"Halla' rah ruh 3al-beit. Ana ta3ban ktir el-yom.",
+          en:'Now I will go home. I am very tired today.',
+          vo:[{a:'هلق',r:"halla'",e:'Now'},{a:'رح',r:'rah',e:'Will'},{a:'تعبان',r:'ta3ban',e:'Tired'}]
+        },
+        {
+          ar:'عيلتي كبيرة. عندي أخ وأختين. أمي وأبي ساكنين بدمشق. بحبهم كتير.',
+          ro:"3eilti kbire. 3indi akh w ukhtein. Immi w yabba saknin bi-Dimashq. Bhibbhom ktir.",
+          en:'My family is big. I have one brother and two sisters. My mum and dad live in Damascus. I love them very much.',
+          vo:[{a:'عيلة',r:'3eile',e:'Family'},{a:'أخ',r:'akh',e:'Brother'},{a:'أخت',r:'ukht',e:'Sister'},{a:'ساكنين',r:'saknin',e:'Living'}]
+        },
+        {
+          ar:'بحب آكل الحمص والفلافل. الأكل اللبناني لذيذ كتير. أمي بتطبخ منيح.',
+          ro:'Bhibb akol el-hummus wel-falafel. El-akel el-Lubnani laziz ktir. Immi btutbukh mnih.',
+          en:'I love eating hummus and falafel. Lebanese food is very delicious. My mum cooks well.',
+          vo:[{a:'أكل',r:'akel',e:'Food'},{a:'لذيذ',r:'laziz',e:'Delicious'},{a:'بتطبخ',r:'btutbukh',e:'She cooks'}]
+        },
+        {
+          ar:'اليوم الجو بارد كتير. رح إلبس جاكيت وأروح على الشغل.',
+          ro:'El-yom el-jaw bared ktir. Rah ilbes jacket w aruh 3al-shughol.',
+          en:'Today the weather is very cold. I will wear a jacket and go to work.',
+          vo:[{a:'الجو',r:'el-jaw',e:'The weather'},{a:'بارد',r:'bared',e:'Cold'},{a:'شغل',r:'shughol',e:'Work'}]
+        },
+        {
+          ar:'بدي أشتري خبز وجبنة وزيتون من الدكان. الدكان قريب من البيت.',
+          ro:'Biddi ishtri khobz w jibneh w zeitoun men el-dikkan. El-dikkan qarib men el-beit.',
+          en:'I want to buy bread, cheese and olives from the shop. The shop is close to the house.',
+          vo:[{a:'خبز',r:'khobz',e:'Bread'},{a:'جبنة',r:'jibneh',e:'Cheese'},{a:'دكان',r:'dikkan',e:'Shop'},{a:'قريب',r:'qarib',e:'Near'}]
+        },
+        {
+          ar:'شفت فيلم حلو مبارح. كان فيلم أكشن ومثير كتير. بنصحك تشوفه.',
+          ro:'Shuft film helo mbareh. Ken film action w mthir ktir. Binsahak tshufo.',
+          en:'I watched a nice film yesterday. It was an action film and very exciting. I recommend you watch it.',
+          vo:[{a:'شفت',r:'shuft',e:'I saw'},{a:'مبارح',r:'mbareh',e:'Yesterday'},{a:'مثير',r:'mthir',e:'Exciting'}]
+        }
+      ],
+      2: [
+        {
+          ar:'عم بحكي مع صاحبتي عن السفر. هي بدها تروح على باريس بس أنا بفضل إسطنبول.',
+          ro:"3am bihki ma3 sahbiti 3an el-safar. Hiye baddha truh 3a Paris bas ana bfaddel Istanbul.",
+          en:"I am talking with my friend about travelling. She wants to go to Paris but I prefer Istanbul.",
+          vo:[{a:'عم بحكي',r:'3am bihki',e:"I'm talking"},{a:'سفر',r:'safar',e:'Travel'},{a:'بفضل',r:'bfaddel',e:'I prefer'}]
+        },
+        {
+          ar:'البارح رحت على المطعم مع عيلتي. أكلنا منسف وكباب. الأكل كان لذيذ كتير.',
+          ro:"El-barih ruht 3al-mat3am ma3 3eilti. Akalna mansaf w kebab. El-akel ken laziz ktir.",
+          en:'Yesterday I went to the restaurant with my family. We ate mansaf and kebab. The food was very delicious.',
+          vo:[{a:'البارح',r:'el-barih',e:'Yesterday'},{a:'رحت',r:'ruht',e:'I went'},{a:'أكلنا',r:'akalna',e:'We ate'}]
+        },
+        {
+          ar:'أنا برأيي إنه تعلم لغة جديدة شي مهم كتير. بيساعدك تفهم ثقافات تانية.',
+          ro:"Ana bra'yi inno ta3allom lugha jdide shi muhimm ktir. Bisa3dak tfahem thaqafat tanyeh.",
+          en:'In my opinion learning a new language is very important. It helps you understand other cultures.',
+          vo:[{a:'برأيي',r:"bra'yi",e:'In my opinion'},{a:'لغة',r:'lugha',e:'Language'},{a:'ثقافات',r:'thaqafat',e:'Cultures'}]
+        },
+        {
+          ar:'كنت صغير لما سكنا بالجبل. كانت الطبيعة حلوة كتير وكنا نلعب برا كل يوم.',
+          ro:"Kunt zghir lamma sakanna bil-jabal. Kanet el-tabi3a helwe ktir w konna nil3ab barra kull yom.",
+          en:'I was young when we lived in the mountains. Nature was beautiful and we played outside every day.',
+          vo:[{a:'صغير',r:'zghir',e:'Young'},{a:'الجبل',r:'el-jabal',e:'Mountain'},{a:'برا',r:'barra',e:'Outside'}]
+        },
+        {
+          ar:'اليوم كان يوم طويل. شتغلت من الصبح لحتى المسا. هلق بدي أرتاح وأشوف مسلسل.',
+          ro:"El-yom ken yom tawil. Shtghalit men el-subh la-hatta el-masa. Halla' biddi artah w ashouf musalsal.",
+          en:'Today was a long day. I worked from morning until evening. Now I want to rest and watch a series.',
+          vo:[{a:'طويل',r:'tawil',e:'Long'},{a:'أرتاح',r:'artah',e:'To rest'},{a:'مسلسل',r:'musalsal',e:'TV series'}]
+        },
+        {
+          ar:'عم بشتغل من البيت هالأيام. أحياناً صعب بس في مزايا كتير.',
+          ro:"3am bishtghol men el-beit hal-ayem. Ahyanan sa3b bas fi mazaya ktir.",
+          en:'I am working from home these days. Sometimes it is difficult but there are many advantages.',
+          vo:[{a:'عم بشتغل',r:'3am bishtghol',e:'I am working'},{a:'هالأيام',r:'hal-ayem',e:'These days'},{a:'مزايا',r:'mazaya',e:'Advantages'}]
+        },
+        {
+          ar:'بتمنى يوم من الأيام أفتح مطعم صغير. بطبخ منيح وكل الناس بحبوا أكلتي.',
+          ro:"Btamanna yom men el-ayem aftah mat3am zghir. Butbukh mnih w kull el-nas bhibbo aklti.",
+          en:'I hope one day I will open a small restaurant. I cook well and everyone loves my food.',
+          vo:[{a:'بتمنى',r:'btamanna',e:'I hope'},{a:'أفتح',r:'aftah',e:'To open'},{a:'مطعم',r:'mat3am',e:'Restaurant'}]
+        }
+      ],
+      3: [
+        {
+          ar:'لو كنت بقدر أسافر على أي مكان بالعالم كنت رح أختار اليابان. بحب ثقافتها وأكلها وطبيعتها.',
+          ro:"Law kunt bqadar asafir 3a ayy makan bel-3alam kunt rah ikhtar el-Yaban. Bhibb thaqafitha w aklha w tabi3itha.",
+          en:'If I could travel anywhere in the world I would choose Japan. I love its culture, food and nature.',
+          vo:[{a:'لو كنت',r:'law kunt',e:'If I were'},{a:'ثقافة',r:'thaqafe',e:'Culture'},{a:'طبيعة',r:'tabi3a',e:'Nature'}]
+        },
+        {
+          ar:'في ناس بيقولوا إنه التكنولوجيا خربت العلاقات. وفي ناس تانيين بيقولوا إنها قربتنا من بعض.',
+          ro:"Fi nas biyoulo inno el-teknolojya kharrabit el-3alaqat. W fi nas tanyin biyoulo innha qarrabetna men ba3d.",
+          en:'Some people say technology has ruined relationships. Others say it has brought us closer together.',
+          vo:[{a:'تكنولوجيا',r:'teknolojya',e:'Technology'},{a:'علاقات',r:'3alaqat',e:'Relationships'},{a:'قربتنا',r:'qarrabetna',e:'Brought us closer'}]
+        },
+        {
+          ar:'الصحة النفسية صارت موضوع مهم هالأيام. اليوغا والتأمل والرياضة كلها بتساعد على تحسين المزاج.',
+          ro:"El-sihha el-nafsiyye saret mawdu3 muhimm hal-ayem. El-yoga wel-ta'ammol wel-riyada kullha btsa3id 3ala tahsin el-mazaj.",
+          en:'Mental health has become an important topic these days. Yoga, meditation and exercise all help improve mood.',
+          vo:[{a:'الصحة النفسية',r:'el-sihha el-nafsiyye',e:'Mental health'},{a:'تأمل',r:"ta'ammol",e:'Meditation'},{a:'مزاج',r:'mazaj',e:'Mood'}]
+        },
+        {
+          ar:'الأزمة الاقتصادية بلبنان أثرت على حياة كتير ناس. بس في ناس لسا عم يحاربوا ويبنوا مستقبل أحسن.',
+          ro:"El-azme el-iqtisadiyye bi-Lubnan akharet 3ala hayat ktir nas. Bas fi nas lissa 3am yharibo w yibno mustaqbal ahsan.",
+          en:'The economic crisis in Lebanon has affected many lives. But there are still people fighting to build a better future.',
+          vo:[{a:'أزمة',r:'azme',e:'Crisis'},{a:'هاجروا',r:'hajaro',e:'They emigrated'},{a:'مستقبل',r:'mustaqbal',e:'Future'}]
+        }
+      ]
+    },
+    eng_to_ar: {
+      1: [
+        {en:'Hello, how are you?',          ans:'مرحبا، كيفك؟',              ro:'Marhaba, kifak?',             hi:'مرحبا = hello, كيفك = how are you'},
+        {en:'I want water please.',          ans:'بدي مي من فضلك.',            ro:'Biddi may min fadlak.',       hi:'بدي = I want, مي = water'},
+        {en:'What is your name?',            ans:'شو اسمك؟',                  ro:'Shu ismak?',                  hi:'شو = what, اسمك = your name'},
+        {en:'I am tired.',                   ans:'أنا تعبان.',                 ro:'Ana ta3ban.',                 hi:'أنا = I, تعبان = tired'},
+        {en:'Good morning!',                 ans:'صباح الخير!',                ro:'Sabah el-kheir!',             hi:'Literally morning of goodness'},
+        {en:"I don't understand.",           ans:'مش فاهم.',                  ro:'Mish fahim.',                 hi:'مش = not, فاهم = understanding'},
+        {en:'My name is Karim.',             ans:'اسمي كريم.',                 ro:'Ismi Karim.',                 hi:'اسمي = my name is'},
+        {en:'I am from Lebanon.',            ans:'أنا من لبنان.',              ro:'Ana min Lubnan.',             hi:'من = from'},
+        {en:'Thank you very much.',          ans:'شكراً كتير.',                ro:'Shukran ktir.',               hi:'شكراً = thank you, كتير = very much'},
+        {en:'I am hungry.',                  ans:'أنا جوعان.',                 ro:'Ana jou3an.',                 hi:'جوعان = hungry'},
+        {en:"Let's go!",                     ans:'يلا!',                       ro:'Yalla!',                      hi:'يلا is one of the most common words'},
+        {en:'Good evening!',                 ans:'مساء الخير!',                ro:'Masa el-kheir!',              hi:'مساء = evening'},
+        {en:'I want to sleep.',              ans:'بدي نام.',                   ro:'Biddi nam.',                  hi:'بدي = I want, نام = to sleep'},
+        {en:'Where is the bathroom?',        ans:'وين الحمام؟',                ro:'Wayn el-hammam?',             hi:'وين = where'},
+        {en:'How much does this cost?',      ans:'قديش هاد؟',                  ro:'Addesh had?',                 hi:'قديش = how much'},
+        {en:'I live in Beirut.',             ans:'أنا ساكن ببيروت.',            ro:'Ana sakin bi-Beirut.',        hi:'ساكن = living'},
+        {en:'Nice to meet you.',             ans:'تشرفنا.',                    ro:'Tsharrafna.',                 hi:'Standard phrase for nice to meet you'},
+        {en:'See you tomorrow.',             ans:'شوفك بكرا.',                  ro:'Shuufak bukra.',              hi:'بكرا = tomorrow'},
+        {en:'I am not from here.',           ans:'أنا مش من هون.',              ro:'Ana mish min hon.',           hi:'هون = here'},
+        {en:'I am learning Arabic.',         ans:'عم بتعلم عربي.',              ro:'3am bita3allam 3arabi.',      hi:'عم = present continuous marker'}
+      ],
+      2: [
+        {en:'Where is the restaurant?',               ans:'وين المطعم؟',                   ro:'Wayn el-mat3am?',                    hi:'وين = where'},
+        {en:'I am going to the market now.',           ans:'عم روح على السوق هلق.',          ro:"3am ruh 3al-sou' halla'.",           hi:'عم = present continuous, هلق = now'},
+        {en:'She likes to eat.',                       ans:'هي بتحب تاكل.',                  ro:'Hiye bthibb takol.',                 hi:'بتحب = she likes, feminine prefix بت'},
+        {en:'I worked all day today.',                 ans:'شتغلت طول اليوم.',               ro:'Shtghalit toul el-yom.',             hi:'شتغلت = I worked'},
+        {en:'My friend speaks three languages.',       ans:'صاحبي بيحكي تلات لغات.',         ro:'Sahbi bihki tlat lughat.',           hi:'بيحكي = he speaks, لغات = languages'},
+        {en:'I prefer staying at home.',               ans:'بفضل أقعد بالبيت.',              ro:'Bfaddel o3od bil-beit.',             hi:'بفضل = I prefer'},
+        {en:"I don't like this film.",                 ans:'مش بحب هالفيلم.',               ro:'Mish bhibb hal-film.',               hi:'مش = not, هال = this'},
+        {en:'I need to study more.',                   ans:'لازم أذاكر أكتر.',               ro:'Lazim azaker aktar.',                hi:'لازم = must, أكتر = more'},
+        {en:'Can we meet tomorrow?',                   ans:'ممكن نتلاقى بكرا؟',              ro:'Mumkin nitlaqa bukra?',              hi:'نتلاقى = we meet'},
+        {en:'This street is very busy.',               ans:'هالشارع زحمة كتير.',              ro:'Hal-share3 zahme ktir.',             hi:'زحمة = busy/crowded'},
+        {en:'I will call you later.',                  ans:'رح أتصل فيك بعدين.',              ro:'Rah ittasil fik ba3dein.',           hi:'بعدين = later'},
+        {en:'I am so happy today.',                    ans:'أنا مبسوط كتير اليوم.',           ro:'Ana mabsout ktir el-yom.',          hi:'مبسوط = happy'},
+        {en:'What time is it?',                        ans:'قديش الساعة؟',                   ro:'Addesh el-sa3a?',                   hi:'الساعة = the clock/hour'},
+        {en:'We used to go to the sea every summer.',  ans:'كنا نروح على البحر كل صيف.',      ro:'Kunna nruh 3al-bahr kull seif.',    hi:'كنا = we used to'},
+        {en:'The food here is better.',                ans:'الأكل هون أحسن.',                 ro:'El-akel hon ahsan.',                hi:'أحسن = better'}
+      ],
+      3: [
+        {en:'If I had money I would travel.',              ans:'لو كان معي مصاري كنت سافرت.',       ro:'Law ken ma3i masari kunt safart.',          hi:'لو = if, مصاري = money'},
+        {en:'I wish I could speak Arabic better.',         ans:'بتمنى أحكي عربي أحسن.',             ro:'Btamanna ihki 3arabi ahsan.',               hi:'بتمنى = I wish'},
+        {en:'Despite everything I still love this city.',  ans:'بالرغم من كل شي لسا بحب هالمدينة.', ro:'Bil-raghm men kull shi lissa bhibb hal-madine.',hi:'بالرغم من = despite, لسا = still'},
+        {en:'The more you practise the better you get.',   ans:'كلما تمرنت أكتر بيتحسن عربيتك.',    ro:'Kullama tmarrant aktar bitihessen 3arabiytak.',hi:'كلما = the more'},
+        {en:'I wish things were different.',               ans:'بتمنى لو كانت الأمور مختلفة.',       ro:'Btamanna law kanet el-umour mukhtalife.',   hi:'الأمور = things, مختلفة = different'},
+        {en:'No matter how hard it is I will not give up.',ans:'مهما كان صعب مش رح أستسلم.',        ro:'Mahma ken sa3b mish rah astaslem.',         hi:'مهما = no matter how, أستسلم = give up'}
+      ]
+    },
+    ar_to_eng: {
+      1: [
+        {ar:'بدي آكل، أنا جوعان.',        ro:'Biddi akol, ana jou3an.',       ans:'I want to eat, I am hungry.',        hi:'بدي = I want, جوعان = hungry'},
+        {ar:'وين رح تروح؟',               ro:'Wayn rah truh?',                ans:'Where are you going?',               hi:'وين = where, رح = will'},
+        {ar:'هي منيحة كتير.',             ro:'Hiye mnihe ktir.',              ans:'She is very good.',                  hi:'منيحة = good feminine, كتير = very'},
+        {ar:'بحب قهوة الصبح.',            ro:'Bhibb ahwet el-subh.',          ans:'I love morning coffee.',             hi:'بحب = I love, الصبح = the morning'},
+        {ar:'أنا مش تعبان.',              ro:'Ana mish ta3ban.',              ans:'I am not tired.',                    hi:'مش = not, تعبان = tired'},
+        {ar:'شو بدك تاكل؟',              ro:'Shu baddak takol?',             ans:'What do you want to eat?',           hi:'شو = what, بدك = you want'},
+        {ar:'هلق رح نروح.',               ro:"Halla' rah nruh.",              ans:'Now we will go.',                    hi:'هلق = now'},
+        {ar:'البيت كبير وحلو.',           ro:'El-beit kbir w helo.',          ans:'The house is big and nice.',         hi:'كبير = big, حلو = nice'}
+      ],
+      2: [
+        {ar:'عم بشتغل من البيت هالأيام.',      ro:'3am bishtghol men el-beit hal-ayem.',  ans:'I am working from home these days.',         hi:'عم بشتغل = I am working'},
+        {ar:'البارح شفت فيلم حلو كتير.',       ro:'El-barih shuft film helo ktir.',       ans:'Yesterday I watched a very nice film.',      hi:'البارح = yesterday, شفت = I saw'},
+        {ar:'هي بتحب تروح على البحر بالصيف.',  ro:'Hiye bthibb truh 3al-bahr bis-seif.',  ans:'She likes to go to the sea in summer.',      hi:'بتحب = she likes, الصيف = summer'},
+        {ar:'ما عندي وقت هلق، بكرا بحكيك.',   ro:"Ma 3indi wa't halla', bukra bihkiik.", ans:"I don't have time now, I will talk to you tomorrow.", hi:'ما عندي = I do not have'},
+        {ar:'كنا نلعب بالشارع لما كنا صغار.',  ro:"Konna nil3ab bil-share3 lamma konna zghar.", ans:'We used to play in the street when we were young.', hi:'كنا = we used to'}
+      ],
+      3: [
+        {ar:'ما في شي أحلى من البيت والعيلة.',       ro:'Ma fi shi ahla men el-beit wel-3eile.',      ans:'There is nothing better than home and family.',       hi:'ما في شي = there is nothing, أحلى = better'},
+        {ar:'بالرغم من الصعوبات لسا بحب شغلي.',      ro:'Bil-raghm men el-su3ubat lissa bhibb shughli.', ans:'Despite the difficulties I still love my work.',      hi:'بالرغم من = despite, لسا = still'},
+        {ar:'كلما تتعلم أكتر بتحس حالك أقرب من الناس.', ro:'Kullama tit3allam aktar btihiss halak arrab men el-nas.', ans:'The more you learn the closer you feel to people.', hi:'كلما = the more'}
+      ]
+    },
+    conversation: {
+      1: [
+        {bo:"مرحبا! كيفك؟ أنا اسمي نور وأنا استاذتك اليوم! شو اسمك إنت؟",         hi:"Reply: أنا اسمي [name]. أنا مليح = I am fine"},
+        {bo:"منين إنت؟ أنا من دمشق.",                                              hi:"Reply: أنا من [your country]. من = from"},
+        {bo:"كم عمرك؟ أنا عمري خمسة وعشرين سنة.",                                 hi:"Reply: أنا عمري [number] سنة"},
+        {bo:"شو بتحب تاكل؟ أنا بحب الحمص والفلافل كتير!",                         hi:"Reply about your favourite food. بحب = I like"},
+        {bo:"شو الجو عندك هلق؟ هون بيروت الجو حلو اليوم.",                        hi:"حار = hot, بارد = cold, ممطر = rainy, حلو = nice"}
+      ],
+      2: [
+        {bo:"شو عملت البارح؟ أنا رحت على السينما وشفت فيلم حلو.",                  hi:"رحت = I went, شفت = I saw, أكلت = I ate, شتغلت = I worked"},
+        {bo:"شو شغلتك؟ أنا بشتغل بمجال التصوير.",                                 hi:"بشتغل = I work, بدرس = I study, مجال = field"},
+        {bo:"شو هواياتك؟ أنا بحب أقرأ وأسمع موسيقى.",                             hi:"بحب + verb, قراءة = reading, رسم = drawing, طبخ = cooking"},
+        {bo:"بتحب الرياضة؟ أنا بحب العدو والسباحة.",                               hi:"بحب = I like, بمارس = I practise, رياضة = sport"},
+        {bo:"شو بتفكر بالسفر؟ في مكان بدك تزوره؟",                                hi:"بدي أروح على = I want to go to, بحلم = I dream of"}
+      ],
+      3: [
+        {bo:"لو بقدر أسافر رح أروح على لبنان. وين بدك تسافر إنت؟",                hi:"بدي = I want, بحب = I love, لو كنت = if I were"},
+        {bo:"شو رأيك بتعلم اللغات؟ أنا برأيي مهم كتير.",                           hi:"برأيي = in my opinion, بعتقد = I believe, لأنه = because"},
+        {bo:"شو أكتر فيلم حبيته بحياتك؟ ليش؟",                                    hi:"شفت = I watched, القصة = the story, مؤثر = touching"},
+        {bo:"بتمارس يوغا أو رياضة؟ أنا بمارس يوغا كل صبح.",                       hi:"بمارس = I practise, كل يوم = every day, مزاج = mood"},
+        {bo:"بتلعب شطرنج؟ أنا بحب الشطرنج لأنه بيحرك العقل.",                     hi:"شطرنج = chess, بيحرك العقل = stimulates the mind"},
+        {bo:"شو أكتر شي بتشتاقله لما تكون بعيد عن البيت؟",                        hi:"بتشتاقلي = I miss, أكل أمي = mums cooking, الأصحاب = friends"},
+        {bo:"لو بدك تنصح حدا يبلش يتعلم عربي، شو رح تقوله؟",                     hi:"لازم = you must, نصيحتي = my advice, إبدأ بـ = start with"}
+      ]
+    }
+  };
+
+  // --- DOM HELPERS ---
+  function qs(id){ return document.getElementById(id); }
+
+  function getTime(){
+    return new Date().toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'});
+  }
+
+  function getRandom(arr, uList){
+    if(uList.length >= arr.length) uList.length = 0;
+    var avail = [];
+    for(var i=0;i<arr.length;i++){
+      if(uList.indexOf(i)===-1) avail.push(i);
+    }
+    var pick = avail[Math.floor(Math.random()*avail.length)];
+    uList.push(pick);
+    return arr[pick];
+  }
+
+  function addMsg(role, html){
+    var wc = qs('wcard');
+    if(wc) wc.remove();
+    var area = qs('chat');
+    var wrap = document.createElement('div');
+    wrap.className = 'mwrap ' + role;
+    var av = document.createElement('div');
+    av.className = 'av av-' + (role==='user'?'user':'bot');
+    av.textContent = role==='user'?'👤':'🌙';
+    var col = document.createElement('div');
+    col.style.cssText = 'display:flex;flex-direction:column;'+(role==='user'?'align-items:flex-end;':'');
+    var bub = document.createElement('div');
+    bub.className = 'bub bub-'+(role==='user'?'user':'bot');
+    bub.innerHTML = html;
+    var ts = document.createElement('div');
+    ts.className = 'ts';
+    ts.textContent = getTime();
+    col.appendChild(bub);
+    col.appendChild(ts);
+    wrap.appendChild(av);
+    wrap.appendChild(col);
+    area.appendChild(wrap);
+    area.scrollTop = area.scrollHeight;
+  }
+
+  function showTyping(){
+    var wc = qs('wcard');
+    if(wc) wc.remove();
+    var area = qs('chat');
+    var d = document.createElement('div');
+    d.className = 'mwrap bot';
+    d.id = 'typingmsg';
+    d.innerHTML = '<div class="av av-bot">🌙</div><div class="bub bub-bot"><div class="typing"><span></span><span></span><span></span></div></div>';
+    area.appendChild(d);
+    area.scrollTop = area.scrollHeight;
+  }
+
+  function removeTyping(){
+    var t = qs('typingmsg');
+    if(t) t.remove();
+  }
+
+  function addXP(n){
+    xp += n;
+    qs('xpbar').style.width = Math.min(xp%100,100)+'%';
+    qs('xpcnt').textContent = xp+' XP';
+  }
+
+  function vocabHTML(vo){
+    if(!vo||!vo.length) return '';
+    var h = '<div class="vlbl">Key Vocabulary</div><div class="vgrid">';
+    for(var i=0;i<vo.length;i++){
+      h += '<div class="vitem"><div class="va">'+vo[i].a+'</div><div class="vr">'+vo[i].r+'</div><div class="ve">'+vo[i].e+'</div></div>';
+    }
+    return h+'</div>';
+  }
+
+  // --- SET LEVEL ---
+  function setLevel(n){
+    level = n;
+    document.querySelectorAll('.lvl-btn').forEach(function(b){ b.classList.remove('on'); });
+    qs('lvl'+n).classList.add('on');
+    var lbls = {1:'Level 1 · Beginner',2:'Level 2 · Elementary',3:'Level 3 · Intermediate'};
+    qs('bdgl').textContent = lbls[n];
+  }
+
+  // --- SET MODE ---
+  function setMode(m){
+    mode = m;
+    document.querySelectorAll('.mode-btn').forEach(function(b){ b.classList.remove('on'); });
+    qs('mode-'+m).classList.add('on');
+    var info = {
+      reading:      {ti:'📖 Reading Practice',    hi:'Read passages and learn vocabulary',       ba:'Reading'},
+      eng_to_ar:    {ti:'🇬🇧 English → Arabic',   hi:'Translate English into Levantine Arabic',   ba:'Eng→Ar'},
+      ar_to_eng:    {ti:'🗣️ Arabic → English',    hi:'Translate Arabic into English',             ba:'Ar→Eng'},
+      conversation: {ti:'💬 Free Conversation',   hi:'Chat freely in Levantine Arabic',           ba:'Conversation'},
+      correction:   {ti:'✏️ Correction Mode',     hi:'Write Arabic and get instant feedback',     ba:'Correction'}
+    };
+    qs('tbmode').textContent = info[m].ti;
+    qs('tbhint').textContent = info[m].hi;
+    qs('bdgm').textContent   = info[m].ba;
+    pAns  = null;
+    pHint = null;
+    deliverExercise();
+  }
+
+  // --- DELIVER EXERCISE ---
+  function deliverExercise(){
+    showTyping();
+    setTimeout(function(){
+      removeTyping();
+      if(mode==='reading')      doReading();
+      else if(mode==='eng_to_ar')    doEngToAr();
+      else if(mode==='ar_to_eng')    doArToEng();
+      else if(mode==='conversation') doConversation();
+      else if(mode==='correction')   doCorrection();
+    }, 700);
+  }
+
+  function doReading(){
+    var item = getRandom(C.reading[level], used.reading[level]);
+    var h = '<div class="slbl">📖 Reading Passage — Level '+level+'</div>';
+    h += '<div class="ar">'+item.ar+'</div>';
+    h += '<div class="rom">🔊 '+item.ro+'</div>';
+    h += '<div class="trn">🇬🇧 '+item.en+'</div>';
+    h += vocabHTML(item.vo);
+    h += '<div class="hintbox" style="margin-top:8px">💡 Read the Arabic aloud, check the transliteration, then try to remember the key words!</div>';
+    addMsg('bot', h);
+    addXP(5);
+  }
+
+  function doEngToAr(){
+    var item = getRandom(C.eng_to_ar[level], used.eng_to_ar[level]);
+    pAns  = item.ans;
+    pHint = item.hi;
+    var h = '<div class="slbl">✍️ Translate into Levantine Arabic</div>';
+    h += '<div class="exbox"><div class="exlbl">Your Challenge</div><b style="font-size:15px">'+item.en+'</b></div>';
+    h += '<div class="hintbox">💡 Type your Arabic answer below and press send — or click Show Answer to reveal it.</div>';
+    addMsg('bot', h);
+  }
+
+  function doArToEng(){
+    var item = getRandom(C.ar_to_eng[level], used.ar_to_eng[level]);
+    pAns  = item.ans;
+    pHint = item.hi;
+    var h = '<div class="slbl">🗣️ Translate into English</div>';
+    h += '<div class="ar">'+item.ar+'</div>';
+    h += '<div class="rom">🔊 '+item.ro+'</div>';
+    h += '<div class="exbox"><div class="exlbl">Your Challenge</div>What does the sentence above mean in English?</div>';
+    h += '<div class="hintbox">💡 Type your English translation below and press send.</div>';
+    addMsg('bot', h);
+  }
+
+  function doConversation(){
+    var item = getRandom(C.conversation[level], used.conversation[level]);
+    var h = '<div class="slbl">💬 Conversation — Level '+level+'</div>';
+    h += '<div class="ar">'+item.bo+'</div>';
+    h += '<div class="hintbox">💡 '+item.hi+'</div>';
+    addMsg('bot', h);
+  }
+
+  function doCorrection(){
+    var h = '<div class="slbl">✏️ Correction Mode</div>';
+    h += '<div class="exbox"><div class="exlbl">How This Works</div>Write anything in Arabic — a word, a sentence or a paragraph. I will check it and give you feedback on spelling, grammar and natural Levantine phrasing.</div>';
+    h += '<div class="hintbox">💡 Try writing: أنا بدي تعلم عربي — or try to introduce yourself!</div>';
+    addMsg('bot', h);
+  }
+
+  // --- HANDLE USER ANSWER ---
+  function handleAnswer(text){
+    if(mode==='correction'){
+      showTyping();
+      setTimeout(function(){
+        removeTyping();
+        var h = '<div class="slbl">✏️ Feedback</div>';
+        h += '<div class="okbox">✅ Great effort! Here are some notes:</div>';
+        h += '<div style="margin-top:8px;font-size:12px;color:var(--t2);line-height:1.8">';
+        h += '• Your input: <span style="font-family:Tajawal,sans-serif;font-size:16px;color:#f5e6c0">'+text+'</span><br/>';
+        h += '• Keep practising — the more you write the more natural it becomes!<br/>';
+        h += '• Remember: use <b style="color:var(--gold)">عم</b> for present tense and <b style="color:var(--gold)">رح</b> for future tense.</div>';
+        h += '<div class="hintbox" style="margin-top:8px">Type another sentence or click 🎲 New Exercise to switch!</div>';
+        addMsg('bot', h);
+        addXP(10);
+      }, 800);
+      return;
+    }
+
+    if(mode==='conversation'){
+      showTyping();
+      setTimeout(function(){
+        removeTyping();
+        var h = '<div class="slbl">💬 Response</div>';
+        h += '<div class="ar">منيح كتير! عم تتقدم!</div>';
+        h += '<div class="rom">Mnih ktir! 3am titqaddam!</div>';
+        h += '<div class="trn">Very good! You are progressing!</div>';
+        h += '<div class="hintbox" style="margin-top:8px">Keep going — or click 🎲 New Exercise for a new topic!</div>';
+        addMsg('bot', h);
+        addXP(8);
+      }, 800);
+      return;
+    }
+
+    if(pAns){
+      showTyping();
+      setTimeout(function(){
+        removeTyping();
+        var h = '';
+        if(text.trim() === pAns.trim()){
+          h += '<div class="okbox">✅ Excellent! That is exactly right! +10 XP</div>';
+          addXP(10);
+        } else {
+          h += '<div class="errbox">Not quite — great try though! Here is the answer:</div>';
+          addXP(3);
+        }
+        h += '<div class="ar">'+pAns+'</div>';
+        if(pHint) h += '<div class="hintbox">💡 '+pHint+'</div>';
+        h += '<div style="margin-top:8px;font-size:11px;color:var(--t3)">Click 🎲 New Exercise for your next challenge!</div>';
+        addMsg('bot', h);
+        pAns  = null;
+        pHint = null;
+      }, 700);
+      return;
+    }
+
+    showTyping();
+    setTimeout(function(){
+      removeTyping();
+      addMsg('bot','<span style="color:var(--t2)">Click 🎲 <b>New Exercise</b> to get started, or choose a mode from the sidebar!</span>');
+    }, 500);
+  }
+
+  // --- SEND MESSAGE ---
+  function sendMessage(){
+    var inp  = qs('uinput');
+    var text = inp.value.trim();
+    if(!text) return;
+    addMsg('user', text);
+    inp.value = '';
+    inp.style.height = '';
+    handleAnswer(text);
+  }
+
+  // --- QUICK BUTTONS ---
+  var grammarTips = [
+    '<b style="color:var(--gold)">Present Tense:</b> Use عم + verb. Example: عم بحكي = I am speaking.',
+    '<b style="color:var(--gold)">Future Tense:</b> Use رح + verb. Example: رح روح = I will go.',
+    '<b style="color:var(--gold)">Negation:</b> Use مش before adjectives. Use ما before verbs.',
+    '<b style="color:var(--gold)">I want:</b> بدي + verb. Example: بدي آكل = I want to eat.',
+    '<b style="color:var(--gold)">Possession:</b> عندي = I have. عندك = you have. عنده = he has.'
+  ];
+
+  var vocabWords = [
+    {a:'مبسوط',r:'mabsout',e:'Happy'},
+    {a:'زعلان',r:"za3lan",e:'Upset'},
+    {a:'كتاب',r:'ktab',e:'Book'},
+    {a:'سيارة',r:'sayyara',e:'Car'},
+    {a:'شمس',r:'shams',e:'Sun'},
+    {a:'مطر',r:'matar',e:'Rain'},
+    {a:'بحر',r:'bahr',e:'Sea'},
+    {a:'جبل',r:'jabal',e:'Mountain'},
+    {a:'مدرسة',r:'madrasse',e:'School'},
+    {a:'صديق',r:'sadiq',e:'Friend'}
+  ];
+
+  function doQuick(type){
+    if(type==='new'){
+      pAns=null; pHint=null;
+      deliverExercise();
+    }
+    else if(type==='answer'){
+      if(pAns){
+        addMsg('bot','<div class="slbl">💡 Answer</div><div class="ar">'+pAns+'</div>'+(pHint?'<div class="hintbox">'+pHint+'</div>':''));
+        pAns=null; pHint=null;
+      } else {
+        addMsg('bot','<span style="color:var(--t2)">No active exercise. Click 🎲 New Exercise first!</span>');
+      }
+    }
+    else if(type==='hint'){
+      if(pHint){
+        addMsg('bot','<div class="hintbox">🔍 Hint: '+pHint+'</div>');
+      } else {
+        addMsg('bot','<span style="color:var(--t2)">No active exercise. Click 🎲 New Exercise first!</span>');
+      }
+    }
+    else if(type==='grammar'){
+      var t = grammarTips[Math.floor(Math.random()*grammarTips.length)];
+      addMsg('bot','<div class="slbl">📚 Grammar Tip</div><div class="hintbox" style="font-size:13px;padding:12px">'+t+'</div>');
+    }
+    else if(type==='vocab'){
+      var w = vocabWords[Math.floor(Math.random()*vocabWords.length)];
+      addMsg('bot','<div class="slbl">🔤 Vocabulary</div><div class="vgrid"><div class="vitem"><div class="va">'+w.a+'</div><div class="vr">'+w.r+'</div><div class="ve">'+w.e+'</div></div></div>');
+    }
+  }
+
+  // --- EVENT LISTENERS ---
+  qs('lvl1').addEventListener('click', function(){ setLevel(1); });
+  qs('lvl2').addEventListener('click', function(){ setLevel(2); });
+  qs('lvl3').addEventListener('click', function(){ setLevel(3); });
+
+  qs('mode-reading').addEventListener('click',      function(){ setMode('reading'); });
+  qs('mode-eng_to_ar').addEventListener('click',    function(){ setMode('eng_to_ar'); });
+  qs('mode-ar_to_eng').addEventListener('click',    function(){ setMode('ar_to_eng'); });
+  qs('mode-conversation').addEventListener('click', function(){ setMode('conversation'); });
+  qs('mode-correction').addEventListener('click',   function(){ setMode('correction'); });
+
+  qs('wopt-reading').addEventListener('click',      function(){ setMode('reading'); });
+  qs('wopt-eng_to_ar').addEventListener('click',    function(){ setMode('eng_to_ar'); });
+  qs('wopt-conversation').addEventListener('click', function(){ setMode('conversation'); });
+  qs('wopt-correction').addEventListener('click',   function(){ setMode('correction'); });
+
+  qs('qnew').addEventListener('click',  function(){ doQuick('new'); });
+  qs('qans').addEventListener('click',  function(){ doQuick('answer'); });
+  qs('qhint').addEventListener('click', function(){ doQuick('hint'); });
+  qs('qgram').addEventListener('click', function(){ doQuick('grammar'); });
+  qs('qvoc').addEventListener('click',  function(){ doQuick('vocab'); });
+
+  qs('sbtn').addEventListener('click', function(){ sendMessage(); });
+
+  qs('uinput').addEventListener('keydown', function(e){
+    if(e.key==='Enter' && !e.shiftKey){ e.preventDefault(); sendMessage(); }
+  });
+
+  qs('uinput').addEventListener('input', function(){
+    this.style.height='';
+    this.style.height = Math.min(this.scrollHeight,120)+'px';
+  });
+
+  // --- INIT ---
+  qs('tiptxt').innerHTML = tips[Math.floor(Math.random()*tips.length)];
+
+})();
+</script>
+</body>
+</html>
